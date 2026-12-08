@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Apparel Export Document Pack Generator · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for small Indian garment exporters: enter the buyer, styles and cartons once and print a consistent proforma invoice, commercial invoice and packing list, checked for packing mismatches, HS chapter errors, LUT dates and GSTIN typos.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Export Document Pack <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles &amp; apparel · India</p>
+    <h1>Apparel export document pack generator</h1>
+    <p class="lede">A first export order buries a small garment unit in paperwork: a proforma invoice, a commercial invoice, a packing list, HS codes on every line. Type the same quantity into three documents and sooner or later one of them is wrong — and one wrong field holds the shipment. Here you enter the order once, and all three documents are printed from that one record.</p>
+    <div class="who">
+      <span class="pill">Small garment exporters, merchandisers, handloom export aspirants</span>
+      <span class="pill reg">DGFT IEC · GST LUT (RFD-11) · CGST rule 46 · ITC(HS) · AEPC/HEPC RCMC</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>You enter the exporter's standing details once — IEC, GSTIN, export promotion council and RCMC, LUT, AD code, bank. For each shipment you enter the buyer, the terms, the styles (style number, description, fabric, knit or woven, HS code, quantity, unit price) and the cartons (carton number range, style, pieces of each size per carton, net and gross weight, dimensions). From that one record the tool prints:</p>
+    <ul>
+      <li><strong>a proforma invoice</strong> for the buyer to confirm and pay against;</li>
+      <li><strong>a commercial invoice</strong> with the IEC, GSTIN, RCMC, the GST export endorsement, the amount in words, and the FOB and invoice values in rupees at the rate you enter;</li>
+      <li><strong>a packing list</strong> carton by carton, with the size breakdown per style, total pieces, net and gross weight and volume in CBM.</li>
+    </ul>
+    <p>They are printable HTML pages — print them or save them as PDF from the browser. The packing list also downloads as a CSV for the forwarder.</p>
+
+    <h2>The checks, before you print</h2>
+    <p>Every document is computed from the same record, so they cannot disagree with each other. What can still be wrong is the record itself. Before printing, the tool checks it and marks any document with an error as a <strong>DRAFT</strong>, listing what is wrong at the top of the page:</p>
+    <ul>
+      <li><strong>Packed against invoiced, style by style.</strong> Pieces counted out of the cartons must equal the pieces on the invoice (a dozen counts as twelve). "Invoiced 600 pieces but 550 are packed (−50)" is the mismatch that guarantees a query at the port.</li>
+      <li><strong>Carton numbering.</strong> Overlapping carton numbers are an error; gaps in the sequence are flagged.</li>
+      <li><strong>HS code shape and chapter.</strong> Eight digits, as India's ITC(HS) classification uses. A knitted garment under chapter 62, or a woven one under chapter 61, is an error: chapter 61 is for knitted or crocheted apparel, chapter 62 for apparel that is not. A code outside Section XI (chapters 50 to 63, textiles) is flagged.</li>
+      <li><strong>GSTIN check character.</strong> The fifteenth character of a GSTIN is a checksum of the first fourteen; a mistyped character almost always fails it. The PAN inside the GSTIN is compared with a PAN-shaped IEC.</li>
+      <li><strong>LUT dates.</strong> Exporting without paying IGST, the invoice date must fall inside the validity of the Letter of Undertaking you entered.</li>
+      <li><strong>Incoterm and charges.</strong> Freight is added to the total only under rules where the seller pays main carriage (CFR, CIF, CPT, CIP and the D rules); insurance only under CIF and CIP. A charge entered under a rule that excludes it, or missing under one that needs it, is flagged.</li>
+      <li><strong>Gross under net, missing dimensions, a carton holding a style not on the invoice, duplicate style numbers, an invoice dated before the proforma or the order.</strong></li>
+    </ul>
+
+    <h2>A worked example</h2>
+    <p>The tool ships with a fictitious order you can load with one button: two styles to a buyer in Hamburg, FOB Chennai, under LUT.</p>
+    <pre>TS-101  Men's crew-neck T-shirt, cotton jersey, knitted   61091000   1,200 PCS × USD 3.85 = 4,620.00
+SH-220  Women's long-sleeve shirt, cotton poplin, woven   62063000     600 PCS × USD 7.40 = 4,440.00
+                                                                  Total FOB   USD 9,060.00
+US Dollars Nine Thousand Sixty Only
+At ₹84.50 (illustrative): FOB value ₹7,65,570.00
+
+Cartons 1–20   TS-101  S:10 M:20 L:20 XL:10  60 pcs/ctn  1,200 pcs  10.8 / 11.6 kg  60×40×30
+Cartons 21–32  SH-220  S:10 M:15 L:15 XL:10  50 pcs/ctn    600 pcs  10.0 / 10.9 kg  60×40×35
+32 cartons · 1,800 pcs · net 336.000 kg · gross 362.800 kg · 2.448 CBM</pre>
+    <p>Change carton 32 to carton 31 and the invoice and packing list both turn into drafts: <em>Style SH-220: invoiced 600 pieces but 550 are packed in the cartons (−50).</em> Change TS-101's HS code to 6205… and the invoice says why chapter 62 is wrong for a knitted T-shirt. The proforma is unaffected by packing errors, because it is sent before anything is packed.</p>
+
+    <h2>The rules it implements</h2>
+    <h3>GST: exports are zero-rated</h3>
+    <p>Exports are zero-rated supplies under <strong>section 16 of the Integrated Goods and Services Tax Act, 2017</strong>. An exporter either ships under a <strong>Letter of Undertaking</strong> without paying IGST, or pays IGST and claims a refund. The LUT is furnished on the GST portal in <strong>form GST RFD-11</strong> (rule 96A of the CGST Rules, 2017) for a financial year. The tool records the LUT's ARN and validity and checks the invoice date against it.</p>
+    <p>The proviso to <strong>rule 46 of the CGST Rules, 2017</strong> requires an export invoice to carry an endorsement: <em>"SUPPLY MEANT FOR EXPORT ON PAYMENT OF INTEGRATED TAX"</em> or <em>"SUPPLY MEANT FOR EXPORT UNDER BOND OR LETTER OF UNDERTAKING WITHOUT PAYMENT OF INTEGRATED TAX"</em>. The commercial invoice prints the one that matches the treatment you chose.</p>
+    <p>When exporting on payment of IGST, you type in the rate per style. <strong>The tool ships no GST rate</strong>: apparel rates depend on the HS code and the price per piece, and they have changed — check current rules.</p>
+
+    <h3>DGFT IEC</h3>
+    <p>An <strong>Importer-Exporter Code</strong> from the Directorate General of Foreign Trade is needed to export, and goes on the invoice. DGFT now issues it as the firm's PAN. The tool checks its shape (ten letters and digits) and compares a PAN-shaped IEC with the PAN inside the GSTIN; it cannot know whether the IEC is active.</p>
+
+    <h3>AEPC / HEPC registration</h3>
+    <p>To claim export benefits under the Foreign Trade Policy an exporter holds a <strong>Registration-cum-Membership Certificate (RCMC)</strong> from the relevant export promotion council — the <strong>Apparel Export Promotion Council (AEPC)</strong> for garments, the <strong>Handloom Export Promotion Council (HEPC)</strong> for handloom products. The RCMC number and council print on the commercial invoice, and an RCMC that has lapsed by the invoice date is flagged.</p>
+
+    <h3>HS codes</h3>
+    <p>India classifies goods for export under <strong>ITC(HS)</strong>, an eight-digit extension of the World Customs Organization's six-digit Harmonized System. Garments sit in <strong>Section XI</strong>: <strong>chapter 61</strong> (articles of apparel, knitted or crocheted), <strong>chapter 62</strong> (articles of apparel, not knitted or crocheted) and <strong>chapter 63</strong> (other made-up textile articles). The tool shows the meaning of a dozen common four-digit headings as a reminder. <strong>It is not a classification tool</strong>: confirm every code against the current schedule or with your customs broker.</p>
+
+    <h3>Incoterms 2020</h3>
+    <p>The eleven <strong>Incoterms® 2020</strong> rules of the International Chamber of Commerce decide which charges sit inside your price. FOB value — the goods alone — is always shown separately, because that is the figure the shipping bill and export incentives work from.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/apparel-export-document-pack-generator
+cd apparel-export-document-pack-generator
+
+# build it once, then run the binary anywhere
+go build -o apparel-export-document-pack-generator .
+./apparel-export-document-pack-generator
+
+# choose a different port or data file
+./apparel-export-document-pack-generator -addr 127.0.0.1:8137 -data ~/exports.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>. Press <strong>Load the worked example</strong> to see a finished pack.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, shown in the interface. It holds your exporter details and your shipments, is written with owner-only permissions, and is written atomically so an interrupted save cannot corrupt it. Back it up by copying that file. The tool makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no connection to ICEGATE, DGFT or the GST portal.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>One entry, three documents</h3><p>Proforma, commercial invoice and packing list from the same record. A quantity typed once cannot differ between them.</p></div>
+      <div class="feat"><h3>Packed equals invoiced</h3><p>Pieces per style counted out of the carton runs and matched against the invoice, dozens included.</p></div>
+      <div class="feat"><h3>HS chapter against fabric</h3><p>Knitted in 61, woven in 62. An eight-digit ITC(HS) code, checked for shape and chapter.</p></div>
+      <div class="feat"><h3>GSTIN checksum</h3><p>The fifteenth character verified, so a transposed digit is caught before the invoice goes out.</p></div>
+      <div class="feat"><h3>LUT and rule-46 endorsement</h3><p>The right endorsement printed for LUT or IGST-paid exports, and the invoice date checked against the LUT.</p></div>
+      <div class="feat"><h3>Exact money</h3><p>Integer cents and paise throughout, the rupee value at your rate with half-up rounding, the total in words — lakh and crore for rupees.</p></div>
+      <div class="feat"><h3>Weights and CBM</h3><p>Net, gross and volume per run and in total, and the size breakdown per style.</p></div>
+      <div class="feat"><h3>Drafts that say why</h3><p>A document with an error prints as a draft listing the problems, so it cannot be mistaken for a finished one.</p></div>
+    </div>
+
+    <div class="note">
+      <p><strong>Scope.</strong> This prepares documents from what you type. It does not file a shipping bill, it does not classify goods, it ships no GST or duty rate and no exchange rate, and it cannot tell whether an IEC, GSTIN, LUT or RCMC is active. It does not produce a certificate of origin, a bill of lading or an airway bill, and it does not compute export incentives. The worked example's identifiers, codes and exchange rate are made up.</p>
+      <p>Confirm HS codes, rates and requirements with your customs broker, CA or export promotion council before you ship.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

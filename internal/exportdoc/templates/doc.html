@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Title}} {{if eq .Doc "proforma"}}{{.Shipment.ProformaNo}}{{else}}{{.Shipment.InvoiceNo}}{{end}} · {{.Exporter.Name}}</title>
+<link rel="stylesheet" href="/assets/doc.css">
+</head>
+<body>
+<nav class="noprint"><a href="/">&larr; Back to the shipment</a> · <a href="/doc/proforma?id={{.Shipment.ID}}">Proforma</a> · <a href="/doc/invoice?id={{.Shipment.ID}}">Commercial invoice</a> · <a href="/doc/packing?id={{.Shipment.ID}}">Packing list</a> · <button type="button" id="print">Print / save as PDF</button></nav>
+
+{{if .Problems}}
+<section class="problems {{if .ErrCount}}bad{{else}}warn{{end}}">
+  {{if .ErrCount}}<strong>DRAFT — {{.ErrCount}} error{{if gt .ErrCount 1}}s{{end}} must be fixed before this document is sent.</strong>{{else}}<strong>Check before sending:</strong>{{end}}
+  <ul>{{range .Problems}}<li class="{{.Level}}">{{.Message}}</li>{{end}}</ul>
+</section>
+{{end}}
+
+<article class="doc">
+<h1>{{.Title}}</h1>
+{{if eq .Doc "invoice"}}<p class="endorse">{{.Endorse}}</p>{{end}}
+
+<table class="grid head">
+<tr>
+  <td rowspan="2" class="party"><span class="k">Exporter</span>
+    <strong>{{.Exporter.Name}}</strong>{{range lines .Exporter.Address}}<br>{{.}}{{end}}{{if .Exporter.State}}<br>{{.Exporter.State}}{{end}}
+    {{if ne .Doc "proforma"}}
+    <br><span class="k2">IEC</span> {{.Exporter.IEC}}
+    <br><span class="k2">GSTIN</span> {{.Exporter.GSTIN}}
+    {{if .Exporter.RCMC}}<br><span class="k2">RCMC</span> {{.Exporter.RCMC}}{{if .Exporter.Council}} ({{.Exporter.Council}}){{end}}{{end}}
+    {{end}}
+  </td>
+  <td>{{if eq .Doc "proforma"}}<span class="k">Proforma no. &amp; date</span>{{.Shipment.ProformaNo}} · {{.Shipment.ProformaDate}}{{else}}<span class="k">Invoice no. &amp; date</span>{{.Shipment.InvoiceNo}} · {{.Shipment.InvoiceDate}}{{end}}</td>
+  <td>{{if ne .Doc "proforma"}}<span class="k">Exporter's ref.</span>{{if .Shipment.ProformaNo}}PI {{.Shipment.ProformaNo}}{{end}}{{if .FY}} · FY {{.FY}}{{end}}{{else}}<span class="k">Valid for</span>{{if .Shipment.ProformaValid}}{{.Shipment.ProformaValid}} days{{else}}—{{end}}{{end}}</td>
+</tr>
+<tr>
+  <td colspan="2"><span class="k">Buyer's order no. &amp; date</span>{{.Shipment.BuyerOrderNo}}{{if .Shipment.BuyerOrderDate}} · {{.Shipment.BuyerOrderDate}}{{end}}</td>
+</tr>
+<tr>
+  <td class="party"><span class="k">{{if eq .Doc "proforma"}}Buyer{{else}}Consignee{{end}}</span>
+    {{$p := .Consignee}}{{if eq .Doc "proforma"}}{{$p = .Shipment.Buyer}}{{end}}
+    <strong>{{$p.Name}}</strong>{{range lines $p.Address}}<br>{{.}}{{end}}{{if $p.Country}}<br>{{$p.Country}}{{end}}{{if $p.Contact}}<br>{{$p.Contact}}{{end}}
+  </td>
+  <td colspan="2" class="party"><span class="k">{{if eq .Doc "proforma"}}Consignee{{else}}Buyer (if other than consignee) / Notify party{{end}}</span>
+    {{if eq .Doc "proforma"}}<strong>{{.Consignee.Name}}</strong>{{range lines .Consignee.Address}}<br>{{.}}{{end}}{{if .Consignee.Country}}<br>{{.Consignee.Country}}{{end}}
+    {{else}}{{if ne .Consignee.Name .Shipment.Buyer.Name}}<strong>{{.Shipment.Buyer.Name}}</strong>{{range lines .Shipment.Buyer.Address}}<br>{{.}}{{end}}<br>{{.Shipment.Buyer.Country}}{{end}}
+    {{if .Shipment.NotifyParty.Name}}<br><span class="k2">Notify</span> {{.Shipment.NotifyParty.Name}}{{range lines .Shipment.NotifyParty.Address}}<br>{{.}}{{end}}{{end}}{{end}}
+  </td>
+</tr>
+<tr>
+  <td><span class="k">Country of origin of goods</span>{{.Shipment.OriginCountry}}</td>
+  <td colspan="2"><span class="k">Country of final destination</span>{{.Shipment.DestCountry}}</td>
+</tr>
+<tr>
+  <td><span class="k">Port of loading</span>{{.Shipment.PortOfLoading}}{{if .Shipment.Mode}} · by {{.Shipment.Mode}}{{end}}</td>
+  <td><span class="k">Port of discharge</span>{{.Shipment.PortOfDischarge}}</td>
+  <td><span class="k">Final destination</span>{{.Shipment.FinalDest}}</td>
+</tr>
+<tr>
+  <td><span class="k">Terms of delivery</span>{{.Shipment.Incoterm}} {{.Shipment.NamedPlace}}, Incoterms® 2020{{if .Shipment.DeliveryTerms}}<br>{{.Shipment.DeliveryTerms}}{{end}}</td>
+  <td><span class="k">Terms of payment</span>{{.Shipment.PaymentTerms}}</td>
+  <td>{{if eq .Doc "proforma"}}<span class="k">Currency</span>{{.Currency.Code}}{{else}}<span class="k">Vessel / flight</span>{{.Shipment.Vessel}}{{end}}</td>
+</tr>
+</table>
+
+{{if eq .Doc "packing"}}
+<table class="grid items">
+<thead><tr><th>Carton nos.</th><th class="n">Ctns</th><th>Style</th><th>Colour</th><th>Sizes per carton</th><th class="n">Pcs/ctn</th><th class="n">Total pcs</th><th class="n">Net kg/ctn</th><th class="n">Gross kg/ctn</th><th class="n">Total net kg</th><th class="n">Total gross kg</th><th>L×W×H cm</th></tr></thead>
+<tbody>
+{{range .Cartons}}<tr><td>{{.Numbers}}</td><td class="n">{{.Count}}</td><td>{{.StyleNo}}</td><td>{{.Colour}}</td><td class="sz">{{sizes .Sizes}}</td><td class="n">{{.PcsPerCarton}}</td><td class="n">{{.TotalPcs}}</td><td class="n">{{kg .NetGrams}}</td><td class="n">{{kg .GrossGrams}}</td><td class="n">{{kg .TotalNet}}</td><td class="n">{{kg .TotalGross}}</td><td>{{.LengthCm}}×{{.WidthCm}}×{{.HeightCm}}</td></tr>
+{{end}}
+</tbody>
+<tfoot><tr><td>Total</td><td class="n">{{.Totals.Cartons}}</td><td colspan="4"></td><td class="n">{{.Totals.PackedPcs}}</td><td colspan="2"></td><td class="n">{{kg .Totals.NetGrams}}</td><td class="n">{{kg .Totals.GrossGrams}}</td><td>{{cbm .Totals.VolumeCm3}} m³</td></tr></tfoot>
+</table>
+
+<h2>Size breakdown by style</h2>
+<table class="grid items">
+<thead><tr><th>Style</th><th>Pieces by size</th><th class="n">Total pcs</th></tr></thead>
+<tbody>{{range .Sizes}}<tr><td>{{.StyleNo}}</td><td class="sz">{{sizes .Sizes}}</td><td class="n">{{.Total}}</td></tr>{{end}}</tbody>
+</table>
+
+<table class="grid sum">
+<tr><td>Total cartons</td><td class="n">{{.Totals.Cartons}}</td><td>Total pieces</td><td class="n">{{.Totals.PackedPcs}}</td></tr>
+<tr><td>Total net weight</td><td class="n">{{kg .Totals.NetGrams}} kg</td><td>Total gross weight</td><td class="n">{{kg .Totals.GrossGrams}} kg</td></tr>
+<tr><td>Total volume</td><td class="n">{{cbm .Totals.VolumeCm3}} CBM</td><td>Invoice ref.</td><td class="n">{{.Shipment.InvoiceNo}}</td></tr>
+</table>
+{{else}}
+<table class="grid items">
+<thead><tr><th>#</th><th>Style</th><th>Description of goods</th><th>HS code</th><th class="n">Quantity</th><th class="n">Rate ({{.Currency.Code}})</th><th class="n">Amount ({{.Currency.Code}})</th></tr></thead>
+<tbody>
+{{range $i, $l := .Lines}}<tr><td>{{add $i 1}}</td><td>{{$l.StyleNo}}{{if $l.Colour}}<br><span class="sub">{{$l.Colour}}</span>{{end}}</td><td>{{$l.Description}}{{if $l.Fabric}}<br><span class="sub">{{$l.Fabric}}</span>{{end}}</td><td>{{$l.HSCode}}</td><td class="n">{{$l.Quantity}} {{$l.Unit}}</td><td class="n">{{$.Money $l.UnitMinor}}</td><td class="n">{{$.Money $l.AmountMinor}}</td></tr>
+{{end}}
+</tbody>
+<tfoot>
+<tr><td colspan="4">{{if eq .Doc "invoice"}}{{.Totals.Cartons}} cartons · net {{kg .Totals.NetGrams}} kg · gross {{kg .Totals.GrossGrams}} kg{{end}}</td><td class="n">{{.Totals.Pieces}} pcs</td><td>FOB value</td><td class="n">{{.Money .Totals.FOBMinor}}</td></tr>
+{{if .ShowFreight}}<tr><td colspan="5"></td><td>Freight</td><td class="n">{{.Money .Totals.FreightMinor}}</td></tr>{{end}}
+{{if .ShowInsurance}}<tr><td colspan="5"></td><td>Insurance</td><td class="n">{{.Money .Totals.InsuranceMinor}}</td></tr>{{end}}
+<tr class="total"><td colspan="5"></td><td>Total {{.Shipment.Incoterm}}</td><td class="n">{{.Currency.Code}} {{.Money .Totals.InvoiceMinor}}</td></tr>
+</tfoot>
+</table>
+<p class="words"><span class="k">Amount chargeable (in words)</span>{{.Words}}</p>
+
+{{if eq .Doc "invoice"}}
+{{if .Totals.HasRate}}
+<table class="grid sum">
+<tr><td>Exchange rate</td><td class="n">1 {{.Currency.Code}} = ₹{{.Shipment.ExchangeRate}}</td><td>FOB value in INR</td><td class="n">₹{{inr .Totals.FOBPaise}}</td></tr>
+<tr><td>Invoice value in INR</td><td class="n">₹{{inr .Totals.InvoicePaise}}</td><td>GST</td><td class="n">{{if eq .Shipment.GSTMode "igst"}}IGST ₹{{inr .Totals.IGSTPaise}}{{else}}Nil — under LUT {{.Exporter.LUTARN}}{{end}}</td></tr>
+</table>
+{{end}}
+{{if eq .Shipment.GSTMode "igst"}}
+<table class="grid items">
+<thead><tr><th>Style</th><th>HS code</th><th class="n">Taxable value (₹)</th><th class="n">IGST rate</th><th class="n">IGST (₹)</th></tr></thead>
+<tbody>{{range .Lines}}<tr><td>{{.StyleNo}}</td><td>{{.HSCode}}</td><td class="n">{{inr .AmountPaise}}</td><td class="n">{{pct .IGSTHundr}} %</td><td class="n">{{inr .IGSTPaise}}</td></tr>{{end}}</tbody>
+</table>
+{{else}}
+<p class="small">Letter of Undertaking ARN {{.Exporter.LUTARN}}{{if .Exporter.LUTFrom}}, valid {{.Exporter.LUTFrom}} to {{.Exporter.LUTTo}}{{end}}.</p>
+{{end}}
+{{end}}
+
+<table class="grid foot">
+<tr>
+  <td><span class="k">Bank details</span>{{.Exporter.BankName}}<br>A/c {{.Exporter.BankAccount}}<br>SWIFT {{.Exporter.BankSWIFT}}{{if .Exporter.BankIFSC}} · IFSC {{.Exporter.BankIFSC}}{{end}}{{if and (eq .Doc "invoice") .Exporter.ADCode}}<br>AD code {{.Exporter.ADCode}}{{end}}</td>
+  <td><span class="k">Marks &amp; numbers</span>{{range lines .Shipment.Marks}}{{.}}<br>{{end}}{{if .Totals.Cartons}}C/No. 1–{{.Totals.Cartons}}{{end}}</td>
+</tr>
+</table>
+{{end}}
+
+<table class="grid sign">
+<tr>
+  <td>{{if eq .Doc "invoice"}}<span class="k">Declaration</span>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.{{else if eq .Doc "proforma"}}<span class="k">Note</span>This proforma invoice is issued for the buyer's confirmation and payment arrangements. The commercial invoice and packing list follow on shipment.{{end}}</td>
+  <td class="signbox">For {{.Exporter.Name}}<br><br><br>{{.Exporter.Signatory}}<br><span class="k2">Authorised signatory</span></td>
+</tr>
+</table>
+</article>
+<script src="/assets/doc.js"></script>
+</body>
+</html>

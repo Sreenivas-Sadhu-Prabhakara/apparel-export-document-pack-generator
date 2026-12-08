@@ -1,0 +1,51 @@
+/* Apparel Export Document Pack Generator — the few components the shared kit
+   does not carry, built from the kit's own tokens. */
+
+.panel { margin: 22px 0; }
+.panel h2 .hint, .panel > p.hint { font-size: .82rem; font-weight: 400; color: var(--ink-3); }
+.panel > p.hint { max-width: 76ch; margin: 0 0 12px; }
+.panel h3.sub { margin: 22px 0 6px; font-size: .98rem; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 700px) { .row3, .row2 { grid-template-columns: 1fr; } }
+
+textarea, input[type=date], .edit select {
+  width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+}
+textarea:focus, input[type=date]:focus { outline: 2px solid var(--tool); outline-offset: 1px; border-color: var(--tool); }
+
+.parties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 860px) { .parties { grid-template-columns: 1fr; } }
+.parties fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px 12px; margin: 0; display: grid; gap: 8px; }
+.parties legend { font-size: .85rem; font-weight: 600; color: var(--ink-2); padding: 0 4px; }
+
+.flash { font-size: .9rem; border-radius: 8px; padding: 10px 14px; margin: 18px 0 0;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.tablewrap { overflow-x: auto; }
+table.edit { min-width: 1080px; }
+table.edit th { font-size: .74rem; color: var(--ink-3); white-space: nowrap; }
+table.edit td { padding: 4px 3px; }
+table.edit input, table.edit select { padding: 7px 8px; font-size: .85rem; border-radius: 7px; }
+table.edit input[type=number] { min-width: 64px; }
+.rm, .danger { font: inherit; font-size: .78rem; cursor: pointer; padding: 5px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.rm:hover, .btn.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 6px; }
+.counts .c { flex: 1 1 130px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); } .counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); } .counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); } .counts .c.green .n { color: var(--ok); }
+
+.issues { list-style: none; padding: 0; margin: 0; font-size: .88rem; }
+.issues li { padding: 8px 10px 8px 12px; border-left: 3px solid var(--line-2); margin: 6px 0; background: var(--surface-2); border-radius: 6px; color: var(--ink-2); }
+.issues li.error { border-left-color: var(--bad); }
+.issues li.warn { border-left-color: var(--warn); }
+.issues li.ok { border-left-color: var(--ok); }
+
+.savebar { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0; border-top: 1px solid var(--line); }

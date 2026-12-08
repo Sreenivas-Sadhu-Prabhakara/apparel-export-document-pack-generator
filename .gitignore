@@ -1,0 +1,15 @@
+# the built binary
+/apparel-export-document-pack-generator
+/apparel-export-document-pack-generator.exe
+
+# the shipment data — buyer names, prices and the exporter's IEC/GSTIN; never commit it
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

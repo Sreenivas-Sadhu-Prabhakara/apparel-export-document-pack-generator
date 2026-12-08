@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Apparel Export Document Pack Generator · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Export Document Pack <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your shipments are stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles &amp; apparel · India</p>
+    <h1>Proforma, commercial invoice and packing list from one entry</h1>
+    <p class="lede">Enter the buyer, the styles and the cartons once. The three documents are printed from that one record, so the quantities, HS codes and totals cannot disagree — and the pack is checked for the mistakes that hold a shipment before you print it.</p>
+    <div class="who">
+      <span class="pill">Small garment exporters, merchandisers, handloom units</span>
+      <span class="pill reg">DGFT IEC · GST LUT (RFD-11) · CGST rule 46 · ITC(HS) · AEPC/HEPC RCMC</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div id="flash" class="flash" hidden></div>
+
+  <section class="card panel">
+    <h2>Shipment</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="pick">Open a shipment</label>
+        <select id="pick"></select>
+      </div>
+      <div class="field">
+        <label for="new-id">Or start a new one <span class="hint">a short name, e.g. the buyer's PO</span></label>
+        <div class="inp"><input type="text" id="new-id" placeholder="po-88123"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="new-btn">Start new shipment</button>
+      <button class="btn ghost" type="button" id="copy-btn">Copy this shipment as new</button>
+      <button class="btn ghost" type="button" id="sample-btn">Load the worked example</button>
+      <button class="btn ghost danger" type="button" id="delete-btn">Delete this shipment</button>
+    </div>
+  </section>
+
+  <section class="card panel" id="result" hidden>
+    <h2>The pack</h2>
+    <div class="counts" id="counts"></div>
+    <div class="btnrow">
+      <a class="btn primary" id="doc-proforma" target="_blank" rel="noopener">Proforma invoice</a>
+      <a class="btn primary" id="doc-invoice" target="_blank" rel="noopener">Commercial invoice</a>
+      <a class="btn primary" id="doc-packing" target="_blank" rel="noopener">Packing list</a>
+      <a class="btn ghost" id="doc-csv">Packing list as CSV</a>
+    </div>
+    <h3 class="sub">Checks</h3>
+    <ul class="issues" id="issues"></ul>
+  </section>
+
+  <form id="ship-form" autocomplete="off">
+
+  <section class="card panel">
+    <h2>Exporter <span class="hint">entered once, used on every shipment</span></h2>
+    <div class="row2">
+      <div class="field"><label for="e-name">Exporter name</label><input type="text" id="e-name" data-e="name"></div>
+      <div class="field"><label for="e-state">State and code <span class="hint">e.g. Tamil Nadu (33)</span></label><input type="text" id="e-state" data-e="state"></div>
+    </div>
+    <div class="field"><label for="e-address">Address</label><textarea id="e-address" data-e="address" rows="2"></textarea></div>
+    <div class="row3">
+      <div class="field"><label for="e-iec">IEC <span class="hint">DGFT, 10 characters</span></label><input type="text" id="e-iec" data-e="iec"></div>
+      <div class="field"><label for="e-gstin">GSTIN</label><input type="text" id="e-gstin" data-e="gstin"></div>
+      <div class="field"><label for="e-ad">AD code <span class="hint">your bank's, registered at the port</span></label><input type="text" id="e-ad" data-e="adCode"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="e-council">Export promotion council</label><select id="e-council" data-e="council"><option value="">—</option><option>AEPC</option><option>HEPC</option><option>Other</option></select></div>
+      <div class="field"><label for="e-rcmc">RCMC number</label><input type="text" id="e-rcmc" data-e="rcmc"></div>
+      <div class="field"><label for="e-rcmc-to">RCMC valid until</label><input type="date" id="e-rcmc-to" data-e="rcmcValidUntil"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="e-lut">LUT ARN <span class="hint">GST RFD-11</span></label><input type="text" id="e-lut" data-e="lutArn"></div>
+      <div class="field"><label for="e-lut-from">LUT valid from</label><input type="date" id="e-lut-from" data-e="lutFrom"></div>
+      <div class="field"><label for="e-lut-to">LUT valid to</label><input type="date" id="e-lut-to" data-e="lutTo"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="e-bank">Bank</label><input type="text" id="e-bank" data-e="bankName"></div>
+      <div class="field"><label for="e-acct">Account number</label><input type="text" id="e-acct" data-e="bankAccount"></div>
+      <div class="field"><label for="e-swift">SWIFT</label><input type="text" id="e-swift" data-e="bankSwift"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="e-ifsc">IFSC</label><input type="text" id="e-ifsc" data-e="bankIfsc"></div>
+      <div class="field"><label for="e-sign">Authorised signatory</label><input type="text" id="e-sign" data-e="signatory"></div>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <h2>Order and buyer</h2>
+    <div class="row3">
+      <div class="field"><label for="s-pi">Proforma no.</label><input type="text" id="s-pi" data-s="proformaNo"></div>
+      <div class="field"><label for="s-pid">Proforma date</label><input type="date" id="s-pid" data-s="proformaDate"></div>
+      <div class="field"><label for="s-piv">Proforma valid, days</label><input type="number" id="s-piv" data-s="proformaValidDays" data-int min="0" max="365"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="s-po">Buyer's order no.</label><input type="text" id="s-po" data-s="buyerOrderNo"></div>
+      <div class="field"><label for="s-pod">Buyer's order date</label><input type="date" id="s-pod" data-s="buyerOrderDate"></div>
+      <div class="field"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="s-inv">Commercial invoice no.</label><input type="text" id="s-inv" data-s="invoiceNo"></div>
+      <div class="field"><label for="s-invd">Invoice date</label><input type="date" id="s-invd" data-s="invoiceDate"></div>
+      <div class="field"></div>
+    </div>
+    <div class="parties">
+      <fieldset><legend>Buyer</legend>
+        <input type="text" aria-label="Buyer name" placeholder="Name" data-s="buyer.name">
+        <textarea aria-label="Buyer address" placeholder="Address" rows="2" data-s="buyer.address"></textarea>
+        <input type="text" aria-label="Buyer country" placeholder="Country" data-s="buyer.country">
+        <input type="text" aria-label="Buyer contact" placeholder="Contact (optional)" data-s="buyer.contact">
+      </fieldset>
+      <fieldset><legend>Consignee <span class="hint">blank = buyer</span></legend>
+        <input type="text" aria-label="Consignee name" placeholder="Name" data-s="consignee.name">
+        <textarea aria-label="Consignee address" placeholder="Address" rows="2" data-s="consignee.address"></textarea>
+        <input type="text" aria-label="Consignee country" placeholder="Country" data-s="consignee.country">
+        <input type="text" aria-label="Consignee contact" placeholder="Contact (optional)" data-s="consignee.contact">
+      </fieldset>
+      <fieldset><legend>Notify party <span class="hint">optional</span></legend>
+        <input type="text" aria-label="Notify party name" placeholder="Name" data-s="notifyParty.name">
+        <textarea aria-label="Notify party address" placeholder="Address" rows="2" data-s="notifyParty.address"></textarea>
+        <input type="text" aria-label="Notify party country" placeholder="Country" data-s="notifyParty.country">
+        <input type="text" aria-label="Notify party contact" placeholder="Contact (optional)" data-s="notifyParty.contact">
+      </fieldset>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <h2>Price, terms and route</h2>
+    <div class="row3">
+      <div class="field"><label for="s-cur">Invoice currency</label><select id="s-cur" data-s="currency"></select></div>
+      <div class="field"><label for="s-inco">Incoterm (2020)</label><select id="s-inco" data-s="incoterm"></select></div>
+      <div class="field"><label for="s-place">Named place</label><input type="text" id="s-place" data-s="namedPlace" placeholder="Chennai"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="s-fr">Freight <span class="hint">CFR, CIF, CPT, CIP, D-terms</span></label><input type="text" inputmode="decimal" id="s-fr" data-s="freight"></div>
+      <div class="field"><label for="s-ins">Insurance <span class="hint">CIF, CIP</span></label><input type="text" inputmode="decimal" id="s-ins" data-s="insurance"></div>
+      <div class="field"><label for="s-rate">Exchange rate, ₹ per unit <span class="hint">CBIC-notified rate — check current rules</span></label><input type="text" inputmode="decimal" id="s-rate" data-s="exchangeRate"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="s-gst">GST treatment</label><select id="s-gst" data-s="gstMode"><option value="lut">Zero-rated under LUT, without IGST</option><option value="igst">On payment of IGST (refund claimed)</option></select></div>
+      <div class="field"><label for="s-pay">Payment terms</label><input type="text" id="s-pay" data-s="paymentTerms" placeholder="30% advance, balance against B/L copy"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="s-pol">Port of loading</label><input type="text" id="s-pol" data-s="portOfLoading"></div>
+      <div class="field"><label for="s-pod2">Port of discharge</label><input type="text" id="s-pod2" data-s="portOfDischarge"></div>
+      <div class="field"><label for="s-fd">Final destination</label><input type="text" id="s-fd" data-s="finalDestination"></div>
+    </div>
+    <div class="row3">
+      <div class="field"><label for="s-dc">Country of final destination</label><input type="text" id="s-dc" data-s="countryOfDestination"></div>
+      <div class="field"><label for="s-mode">Mode</label><select id="s-mode" data-s="mode"><option value="">—</option><option>sea</option><option>air</option><option>road</option><option>courier</option></select></div>
+      <div class="field"><label for="s-ves">Vessel / flight</label><input type="text" id="s-ves" data-s="vessel"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="s-marks">Shipping marks <span class="hint">one per line</span></label><textarea id="s-marks" data-s="marks" rows="3"></textarea></div>
+      <div class="field"><label for="s-dt">Other delivery terms <span class="hint">optional</span></label><textarea id="s-dt" data-s="deliveryTerms" rows="3"></textarea></div>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <h2>Styles</h2>
+    <p class="hint">One line per style and colourway. HS code: the 8-digit ITC(HS) code for the goods — knitted garments are chapter 61, woven ones chapter 62. Classify against the current schedule; this tool checks the shape and the chapter, not the classification. IGST rate is only needed when exporting on payment of IGST — check current rules.</p>
+    <div class="tablewrap">
+      <table class="breakdown edit" id="styles">
+        <thead><tr><th>Style no.</th><th>Description</th><th>Colour</th><th>Fabric</th><th>Knit / woven</th><th>HS code</th><th>Qty</th><th>Unit</th><th>Unit price</th><th>IGST %</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="add-style">Add a style</button></div>
+  </section>
+
+  <section class="card panel">
+    <h2>Cartons</h2>
+    <p class="hint">One line per run of identically packed cartons. Sizes per carton as <code>S:10 M:20 L:20</code>. Weights in kilograms per carton, dimensions in centimetres.</p>
+    <div class="tablewrap">
+      <table class="breakdown edit" id="cartons">
+        <thead><tr><th>From</th><th>To</th><th>Style</th><th>Colour</th><th>Sizes per carton</th><th>Net kg</th><th>Gross kg</th><th>L cm</th><th>W cm</th><th>H cm</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow"><button class="btn ghost" type="button" id="add-carton">Add a carton run</button></div>
+  </section>
+
+  <div class="btnrow savebar">
+    <button class="btn primary" type="submit">Save and check the pack</button>
+  </div>
+  </form>
+
+  <p class="note">This prepares documents from what you type. It does not file anything with customs, DGFT or the GST portal, it does not classify goods, and it cannot know whether a registration is active. Confirm HS codes, rates and requirements with your customs broker or CA before shipping.</p>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
